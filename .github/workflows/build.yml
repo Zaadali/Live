@@ -29,12 +29,15 @@ jobs:
 
       - name: Build debug APK
         working-directory: work
-        run: gradle assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build-log.txt; exit ${PIPESTATUS[0]}
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build-log.txt
 
       - name: Show errors
         if: failure()
         working-directory: work
-        run: grep -E "^e: |error:|FAILED|What went wrong" -A3 build-log.txt | head -60
+        run: |
+          grep -E 'e: |error|FAILED|went wrong' -A3 build-log.txt | head -60 || true
 
       - uses: actions/upload-artifact@v4
         if: always()
